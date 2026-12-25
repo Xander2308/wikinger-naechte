@@ -1,5 +1,5 @@
 /* ---------- Die Burg: ein einziger Bau in der Mitte. Jeden Tag kommt ein Anbau dazu, passende Anbauten verbinden sich zu Burg-Kombis ---------- */
-const BGX=0,BGZ=-97,KES=[-64,16],HAN=[196,-76];let BGR=46;const yardD=(x,z)=>hyp(x/1.12,z+40)*88/126;
+const BGX=0,BGZ=-97,KES=[-64,16],HAN=[196,-76];let BGR=46;const yardD=(x,z)=>EX?999:hyp(x/1.12,z+40)*88/126;
 const chr=()=>RUN&&RUN.char||CHARS[pickI].id;
 /* s: Bild am Bau, own: gehört zum Stil dieses Helden und kommt öfter */
 const BAU={feuer:{n:'Feuerschalen',t:'Gegner nahe der Burg brennen',give:'brand',s:'a_feuer',r:105,own:'holz'},
@@ -40,17 +40,16 @@ raben:{c:'jagd',n:'Rabenhorst',t:'Raben holen alle Funken und jagen den Stärkst
 runen:{c:'skalde',n:'Runenkreis',t:'Blitze springen von der Burg durch die Reihen',col:'#9a6ae0',give:'blitz'},
 frost:{c:'skalde',n:'Frosthain',t:'Gefrorene nehmen 40 % mehr Schaden',col:'#7ac8f0',give:'frost'},
 ahnen:{c:'skalde',n:'Ahnenkreis',t:'Nach 25 Toten an der Burg folgt eine Druckwelle',col:'#6ac07a'}};
-const ate=k=>!!(RUN&&RUN.ml&&RUN.ml.includes(k));
 const AT=[-58,58,-92,92,-34,34,-124,124],atPos=i=>{const q=AT[i]*Math.PI/180;return[Math.sin(q)*(BGR+17),BGZ+Math.cos(q)*(BGR+13)]};
 const stage=()=>{if(!RUN)return 1;const n=RUN&&RUN.baut?RUN.baut.length:Math.min(4,META.hof.hut+1);return n>=5?3:n>=2?2:1},bCost=()=>Math.round((12+RUN.baut.reduce((a,b)=>a+b.lv,0)*6)*(META.hof.smith>=2?.75:1));
 const bHpMax=()=>5+stage()*2,bUp=()=>S&&S.bhp>0;
 /* Alles, was zur Burg gehört, an seinen Platz */
-function bauProps(){props=props.filter(p=>!p.bau&&!p.site&&!p.burg);const c=chr();BGR=[0,50,66,74][stage()];props.push({burg:1,main:1,spr:WP['burg_'+c+stage()],x:BGX,z:BGZ,r:BGR,solid:1});
- if(RUN&&(!RUN.baut||RUN.night>=3))props.push({site:'kessel',spr:WP.kessel,x:KES[0],z:KES[1],r:9,solid:1});
+function bauProps(){if(EX){props=props.filter(p=>!p.bau&&!p.site&&!p.burg);if(S&&S.exp)ausProps();props.sort((a,b)=>a.z-b.z);return}props=props.filter(p=>!p.bau&&!p.site&&!p.burg);const c=chr();BGR=[0,50,66,74][stage()];props.push({burg:1,main:1,spr:WP['burg_'+c+stage()],x:BGX,z:BGZ,r:BGR,solid:1});
+ if(RUN&&(!RUN.baut||RUN.night>=2))props.push({site:'kessel',spr:WP.kessel,x:KES[0],z:KES[1],r:9,solid:1});
  if(RUN&&RUN.baut)RUN.baut.forEach((b,i)=>{const[x,z]=atPos(i);b.x=x;b.z=z;props.push({bau:b,spr:WP[BAU[b.id].s],x,z,r:0})});
- if(S&&S.tag){if(RUN.night>=3)props.push({site:'handel',spr:WP.haendler,x:HAN[0],z:HAN[1],r:26,solid:1});for(const e of S.evs||[])if(!e.done&&e.k!=='ader'&&e.k!=='eiche')props.push({site:'ev',ev:e,spr:{truhe:WP.truhe,grab:WP.grab,opfer:WP.opfer,lauf:WP.m_runen,wrack:WP.boot,busch:WP.schilf}[e.k],x:e.x,z:e.z,r:e.k==='wrack'?17:14,solid:1})}if(RUN&&RUN.feld)for(const f of RUN.feld)props.push({burg:1,feld:f,spr:feldSpr(f.k),x:f.x,z:f.z,r:0});props.sort((a,b)=>a.z-b.z)}
+ if(S&&S.tag){if(RUN.night>=3)props.push({site:'handel',spr:WP.haendler,x:HAN[0],z:HAN[1],r:26,solid:1});props.push({site:'weg',spr:WGS,x:WGW[0],z:WGW[1],r:7,solid:1})}if(RUN&&RUN.feld)for(const f of RUN.feld)props.push({burg:1,feld:f,spr:feldSpr(f.k),x:f.x,z:f.z,r:0});props.sort((a,b)=>a.z-b.z)}
 /* ---------- In der Nacht ---------- */
-const bStr=()=>(1+.26*nm())*(ate('brot')?1.5:1);
+const bStr=()=>(1+.26*nm())*(1+bp('brot'));
 function bNear(R){const L=[];for(const e of S.en)if(!e.dead&&!(e.rise>0)&&hyp(e.x-BGX,e.z-BGZ)<R)L.push(e);return L}
 const bHurt=(e,d,k,kx=0,kz=0)=>{curW=null;dmS=k;hurt(e,d,kx,kz)};
 function spit(e,n){/* Drachenfeuer in einem Kegel */const a=Math.atan2(e.z-BGZ,e.x-BGX);sfx('feuer');for(let i=0;i<30;i++){const q=.3+Math.random()*.7,o=a+(Math.random()-.5)*.7;S.parts.push({x:BGX,y:26,z:BGZ,vx:Math.cos(o)*230*q,vy:-10+Math.random()*30,vz:Math.sin(o)*230*q,l:.5,c:['#ffe9a0','#ffb45a','#e0562c'][i%3],s:3})}for(const o of bNear(BAU.drache.r+10)){let d=Math.atan2(o.z-BGZ,o.x-BGX)-a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<.5){o.burn=Math.max(o.burn||0,2.5);bHurt(o,n,'b_drache',Math.cos(a)*.4,Math.sin(a)*.4)}}}
@@ -91,7 +90,7 @@ function bauGift(t){const O=bauPick(3).map(id=>({...bauCard(id),f:()=>bauAdd(id)
 function chooseWeg(){const O=Object.keys(WEG).filter(k=>WEG[k].c===RUN.char).sort(()=>Math.random()-.5).slice(0,2).map(k=>({n:WEG[k].n,t:WEG[k].t,p:'w_'+k,col:WEG[k].col,f:()=>{RUN.weg=k;bauProps();S.shake=.4;sfx('bau');saveRun('day');if(!bot)big(WEG[k].n,'Deine Burg hat ihren Namen','gut')}}));pick3('Kröne deine Burg','Das prägt den Rest der Saga',O)}
 /* ---------- Boden: ein Hof rund um die Burg, Wege hinaus ---------- */
 const WAYS=[[230,-150],[-240,-120],[-210,150],[40,240]];
-function burgGround(wx,wz,v,B){const c=chr(),d=yardD(wx,wz),w=d+v*7,mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t|0,a[1]+(b[1]-a[1])*t|0,a[2]+(b[2]-a[2])*t|0],BASE={holz:[138,104,68],jagd:[116,110,70],skalde:[112,120,130]}[c],lite=mix(BASE,[236,220,180],.22),mid=mix(BASE,B.dirt[2],.25),dk=mix(BASE,[30,30,34],.36);if(d>88||w>90)return null;
+function burgGround(wx,wz,v,B){if(EX)return null;const c=chr(),d=yardD(wx,wz),w=d+v*7,mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t|0,a[1]+(b[1]-a[1])*t|0,a[2]+(b[2]-a[2])*t|0],BASE={holz:[138,104,68],jagd:[116,110,70],skalde:[112,120,130]}[c],lite=mix(BASE,[236,220,180],.22),mid=mix(BASE,B.dirt[2],.25),dk=mix(BASE,[30,30,34],.36);if(d>88||w>90)return null;
  if(d>74)return w>82?(v<.5?mid:dk):v<.5?mid:lite;if(d>71)return dk;const gx=((wx+(Math.floor((wz+600)/12)%2)*9+600)%18),gz=(wz+600)%12;if(c==='holz')return Math.floor((wx+600)/7)%2?(gz<1&&v>.5?dk:mid):mix(mid,dk,.16);if(c==='jagd')return v<.42?mid:v<.6?lite:mix(mid,B.moss[2],.35);return gx<1.2||gz<1.5?dk:mix(mid,lite,v*.7)}
 /* ---------- Zeichnen ---------- */
 const raven=(x,z,y,dot,T2)=>{const f=Math.sin(T2*22+x)>0?3:-2;dot(x,z,y,'#10181c',5);dot(x-4,z,y+f,'#1c2436',4);dot(x+4,z,y+f,'#1c2436',4);dot(x,z,y+1,'#3a4a78',2);dot(x+3,z,y+1,'#ffd668',1)};

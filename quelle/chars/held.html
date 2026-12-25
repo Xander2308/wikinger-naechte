@@ -1,0 +1,51 @@
+<!doctype html><body><script src="../three.min.js"></script><script src="GLTFLoader.js"></script><script>
+/* Helden vorrechnen: jede Haltung in 24 Richtungen klein rendern, auf die Palette bringen, Kontur setzen. Im Spiel wird nur noch kopiert. */
+const T=THREE,W=130,Hh=96,SS=3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let GL=null,Q=null;
+const CFG={holz:{wp:1,charge:1,atk:[{c:'slash',w:.148,s:.249,f:.354},{c:'slashb',w:.13,s:.36,f:.55}],spin:1,lean:.18},jagd:{bow:1,run:'run',lean:.24},skalde:{atk:[{c:'cast',w:.14,s:.43,f:.8}],lean:.08}};
+window.load=async(id)=>{const D3=(await(await fetch('hero3d.json')).json())[id],cfg=CFG[id];
+ const bin=atob(D3.glb),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ const gltf=await new Promise((r,j)=>new T.GLTFLoader().parse(u8.buffer,'',r,j)),root=gltf.scene,scene=new T.Scene(),pivot=new T.Group();pivot.add(root);scene.add(pivot);
+ scene.add(new T.AmbientLight('#ffffff',.92));const sun=new T.DirectionalLight('#fff3df',.6);sun.position.set(0,1,.75);scene.add(sun);
+ const tex=await new Promise((r,j)=>new T.TextureLoader().load('data:image/png;base64,'+D3.tex,r,undefined,j));tex.flipY=false;tex.encoding=T.sRGBEncoding;
+ const bones={};root.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.frustumCulled=false;o.material=new T.MeshLambertMaterial({map:tex,skinning:!!o.isSkinnedMesh})}});
+ root.updateMatrixWorld(true);const wp=n=>bones['mixamorig'+n].getWorldPosition(new T.Vector3()),Hf=wp('HeadTop_End').y,unit=Hf/50,mat=c=>new T.MeshLambertMaterial({color:c});
+ if(cfg.wp){const wk=1,hand=bones.mixamorigRightHand,hp=wp('RightHand'),out=hp.clone().sub(wp('RightForeArm')).setY(0).normalize(),ax=new T.Group(),L=Hf*.5;
+  const shaft=new T.Mesh(new T.BoxGeometry(Hf*.05,Hf*.05,L),mat('#7a5238'));shaft.position.z=L*.3;ax.add(shaft);const head=new T.Mesh(new T.BoxGeometry(Hf*.15,Hf*.05,Hf*.15),mat('#aeb6bc'));head.position.set(Hf*.08,0,L*.76);ax.add(head);const edge=new T.Mesh(new T.BoxGeometry(Hf*.045,Hf*.055,Hf*.22),mat('#f4f6f2'));edge.position.set(Hf*.17,0,L*.76);ax.add(edge);
+  const fwd=new T.Vector3(0,0,1),up=new T.Vector3().crossVectors(fwd,out).normalize(),m=new T.Matrix4().makeBasis(out,up,fwd);m.setPosition(hp.clone().addScaledVector(out,Hf*.03));ax.matrixAutoUpdate=false;ax.matrix.copy(new T.Matrix4().copy(hand.matrixWorld).invert().multiply(m));hand.add(ax)}
+ let bow=null;if(cfg.bow){bow=new T.Group();scene.add(bow)}
+ const box=(a,b,w,c)=>{const mt=new T.MeshBasicMaterial({color:c});mt.color.convertSRGBToLinear();const m=new T.Mesh(new T.BoxGeometry(w,w,a.distanceTo(b)*1.06),mt);m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);bow.add(m)};
+ /* Bogen je Haltung neu gebaut: L = Richtung der Wurfarme, B = wohin der Bauch zeigt; gespannt läuft die Sehne zur rechten Hand */
+ const drawBow=(mode)=>{while(bow.children.length){const m=bow.children.pop();m.geometry.dispose()}
+  const hp=wp('LeftHand'),rh=wp('RightHand'),fa=wp('LeftForeArm'),Y=new T.Vector3(0,1,0),f=new T.Vector3(Math.sin(pivot.rotation.y),0,Math.cos(pivot.rotation.y));let B,L;
+  if(mode){B=hp.clone().sub(fa).setY(0).normalize();L=Y.clone();hp.addScaledVector(B,Hf*.045)}else{const s=new T.Vector3().crossVectors(Y,f);B=s.clone().multiplyScalar(.75).addScaledVector(f,.35).addScaledVector(Y,-.35).normalize();L=Y.clone().multiplyScalar(.75).addScaledVector(f,.65);L.addScaledVector(B,-L.dot(B)).normalize()}
+  const R=Hf*.3,A=mode===1?1.42:1.18,ry=mode===1?1.0:1.1,pt=a=>hp.clone().addScaledVector(B,(Math.cos(a)-1)*R).addScaledVector(L,Math.sin(a)*R*ry);
+  for(let k=-5;k<5;k++){const g=Math.abs(k+.5)<1.2;box(pt(k/5*A),pt((k+1)/5*A),Hf*(g?.055:.04),g?'#503c30':'#78624c')}
+  const n=mode===1?rh.clone().addScaledVector(B,Hf*.02):null;if(n){n.y=hp.y+(rh.y-hp.y)*.6;box(pt(-A),n,Hf*.013,'#c8c2b0');box(n,pt(A),Hf*.012,'#c0baa8');const tip=hp.clone().addScaledVector(B,Hf*.12);box(n,tip,Hf*.022,'#e8d8b0');box(tip,tip.clone().addScaledVector(B,Hf*.06),Hf*.05,'#f4f6f2')}else box(pt(-A),pt(A),Hf*.012,'#c0baa8');bow.updateMatrixWorld(true)};
+ const UP=/Spine|Neck|Head|Shoulder|Arm|Hand/,mixer=new T.AnimationMixer(root),A={},dur={};
+ for(const[n,c]of[['run',gltf.animations[0]],...Object.entries(D3.clips).map(([n,j])=>[n,T.AnimationClip.parse(j)])]){dur[n]=c.duration;for(const[p,f]of[['up',t=>UP.test(t.name)],['low',t=>!UP.test(t.name)]]){const a=mixer.clipAction(new T.AnimationClip(n+p,c.duration,c.tracks.filter(f)));a.play();a.paused=true;a.setEffectiveWeight(0);A[n+p]=a}}
+ const cam=new T.OrthographicCamera(-W/2*unit,W/2*unit,Hh*unit*.8,-Hh*unit*.2,-50,50),pt=30*Math.PI/180;cam.position.set(0,Math.sin(pt)*10,Math.cos(pt)*10);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+ if(!GL){GL=new T.WebGLRenderer({canvas:document.createElement('canvas'),alpha:true,antialias:false});GL.setSize(W*SS,Hh*SS,false);GL.setClearColor(0,0);GL.outputEncoding=T.sRGBEncoding}
+ const ctx=GL.getContext(),raw=new Uint8Array(W*SS*Hh*SS*4),P=D3.pal.slice();if(cfg.bow){/* helle Farbe für Sehne und Pfeil, Holzton für den Bogen */P.push(165,123,78,236,230,208)}const np=P.length/3,lut=new Uint8Array(32768);
+ for(let i=0;i<32768;i++){let r=(i>>10)*8+4,g2=(i>>5&31)*8+4,b=(i&31)*8+4;const l=.299*r+.587*g2+.114*b;r=l+(r-l)*1.35;g2=l+(g2-l)*1.35;b=l+(b-l)*1.35;r=((r-105)*1.15+105)*1.28;g2=((g2-105)*1.15+105)*1.28;b=((b-105)*1.15+105)*1.28;let bd=1e9,bi=0;for(let k=0;k<np;k++){const d=(r-P[k*3])**2+(g2-P[k*3+1])**2+(b-P[k*3+2])**2;if(d<bd){bd=d;bi=k}}lut[i]=bi}
+ const v=new T.Vector3(),YA=new T.Vector3(0,1,0);
+ const shoot=(ang,st)=>{/* st: low/up je [Clip, Zeit], lean, bow 0/1/2, tw Drehung des Oberkörpers, rot Zusatzdrehung */
+  for(const n in A)A[n].setEffectiveWeight(0);for(const q of['low','up']){const a=A[st[q][0]+q];a.setEffectiveWeight(1);a.time=clamp(st[q][1],0,dur[st[q][0]]-.001)}
+  mixer.update(0);if(st.lean)bones.mixamorigSpine.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),st.lean));
+  if(st.tw){for(const n of['Spine','Spine1','Spine2'])if(bones['mixamorig'+n])bones['mixamorig'+n].quaternion.multiply(new T.Quaternion().setFromAxisAngle(YA,st.tw/3));if(bones.mixamorigHead)bones.mixamorigHead.quaternion.multiply(new T.Quaternion().setFromAxisAngle(YA,-st.tw*.25))}
+  pivot.rotation.y=ang+(st.rot||0);pivot.scale.set(1,1,1);if(st.dash)pivot.scale.set(.94,.95,1.14);root.position.set(0,0,0);scene.updateMatrixWorld(true);bones.mixamorigHips.getWorldPosition(v);pivot.worldToLocal(v);root.position.set(-v.x,0,-v.z);scene.updateMatrixWorld(true);if(bow)drawBow(st.bow||0);
+  GL.render(scene,cam);ctx.readPixels(0,0,W*SS,Hh*SS,ctx.RGBA,ctx.UNSIGNED_BYTE,raw);const o=new Uint8Array(W*Hh),RW=W*SS;
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){let r=0,g2=0,b=0,n=0;for(let j=0;j<SS;j++){let p=((Hh*SS-1-(y*SS+j))*RW+x*SS)*4;for(let i=0;i<SS;i++,p+=4)if(raw[p+3]>127){r+=raw[p];g2+=raw[p+1];b+=raw[p+2];n++}}if(n>=(st.bow?3:4))o[y*W+x]=2+lut[(r/n>>3)<<10|(g2/n>>3)<<5|(b/n>>3)]}
+  const al=o.slice();for(let y=1;y<Hh-1;y++)for(let x=1;x<W-1;x++){const k=y*W+x;if(!al[k]&&(al[k-1]||al[k+1]||al[k-W]||al[k+W]))o[k]=1}return o};
+ /* Liste aller Haltungen */
+ const L=[],N={},ad=(k,s)=>{(N[k]=N[k]||[L.length,0])[1]++;L.push(s)},rd=k=>k/12*dur.run,R8=k=>k/8*dur.run,le=cfg.lean;
+ for(let k=0;k<6;k++)ad('idle',{low:['idle',k/5*dur.idle],up:['idle',k/5*dur.idle]});for(let k=0;k<12;k++)ad('run',{low:['run',rd(k)],up:['run',rd(k)],lean:le});
+ if(cfg.bow){const SH=[[0,1],[.42,2],[.56,2]];for(const[t,b]of SH)ad('atk',{low:['shot',t],up:['shot',t],bow:b,rot:-Math.PI/2});for(const[t,b]of SH)for(let k=0;k<8;k++)for(const d of[-.8,0,.8])ad('ratk',{low:['run',R8(k)],up:['shot',t],bow:b,tw:-Math.PI/2+d})}
+ else{for(const K of cfg.atk)for(const t of[K.w+(K.s-K.w)*.08,(K.s+K.f)/2,K.f])ad('atk',{low:[K.c,t],up:[K.c,t]});for(const K of cfg.atk)for(const t of[K.w+(K.s-K.w)*.08,(K.s+K.f)/2,K.f])for(let k=0;k<8;k++)ad('ratk',{low:['run',R8(k)],up:[K.c,t],lean:le})}
+ if(cfg.spin)for(let k=0;k<10;k++){const u=k/9*.55,t=u<.1?u:u<.36?.12+(u-.1)/.26*.62:.74+(u-.36)/.19*.2;ad('spin',{low:['spin',t],up:['spin',t]})}
+ if(!cfg.charge)ad('dash',{low:['run',.12*dur.run],up:['run',.12*dur.run],lean:.4,dash:1});
+ const L2=[],N2={};for(const q of['sieg','tot'])for(let k=0;k<10;k++){(N2[q]=N2[q]||[L2.length,0])[1]++;L2.push({low:[q,k/9*dur[q]],up:[q,k/9*dur[q]]})}
+ Q={L,N,L2,N2,shoot,P,stride:D3.stride*1.25,dur};return{n:L.length,N,N2,stride:Q.stride,dur,P}};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+window.bake=(from,to,D)=>{const out=new Uint8Array((to-from)*W*Hh);for(let i=from;i<to;i++){const n=Q.L.length,s=i<n*D?Q.L[i%n]:Q.L2[i-n*D],a=i<n*D?(i/n|0)/D*Math.PI*2:0;out.set(Q.shoot(a,s),(i-from)*W*Hh)}return b64(out)};
+window.ready=1;
+</script></body>

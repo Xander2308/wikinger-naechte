@@ -4,8 +4,8 @@ game=open('vk.js').read()
 game=re.sub(r'/\*@@MOD:(\w+)\*/',lambda m:open(m.group(1)+'.js').read(),game)
 open('/tmp/spiel.js','w').write(game)
 css=open('ui.css').read().replace('@@FONT',base64.b64encode(open('font.woff2','rb').read()).decode())
-html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Wikinger-Nächte</title><style>'+css+'</style></head><body>'+open('ui.html').read()+'<script>@@1</script><script>@@6</script><script>window.WORLD=@@3;window.CHARS=@@5;window.HERO3D=@@7</script><script>@@4</script></body></html>'
-for k,v in (('@@1',open('three.min.js').read().replace('</script','<\\/script')),('@@3',open('world.json').read()),('@@4',game),('@@5',open('chars.json').read()),('@@6',open('chars/GLTFLoader.js').read().replace('</script','<\\/script')),('@@7',open('hero3d.json').read())): html=html.replace(k,v,1)
+html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Wikinger-Nächte</title><style>'+css+'</style></head><body>'+open('ui.html').read()+'<script>window.WORLD=@@3;window.CHARS=@@5;window.HEROES=@@7</script><script>@@4</script></body></html>'
+for k,v in (('@@3',open('world.json').read()),('@@4',game),('@@5',open('chars.json').read()),('@@7',open('heroes.json').read())): html=html.replace(k,v,1)
 os.makedirs('dist',exist_ok=True); open('dist/index.html','w').write(html); print(len(html)//1024,'KB')
 # Web-Version: Vollbild vom Startbildschirm, läuft nach dem ersten Laden auch offline
 import hashlib,shutil
