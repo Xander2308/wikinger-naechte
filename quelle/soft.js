@@ -6,9 +6,11 @@ function srcOf(c){if(c.d)return c;let s=SRCM.get(c);if(s)return s;const w=c.widt
 function spanOf(s){const{w,h,d}=s,a=s.a||(s.a=new Int16Array(h)),b=s.b||(s.b=new Int16Array(h));let full=1;for(let y=0,o=0;y<h;y++,o+=w){let i=0,j=w-1;while(i<w&&d[o+i]>>>24===0)i++;while(j>i&&d[o+j]>>>24===0)j--;a[y]=i;b[y]=i<w?j+1:i;if(full)for(let k=0;k<w;k++)if(d[o+k]>>>24!==255){full=0;break}}s.full=full;return s}
 const COLC=new Map();function colOf(s){let c=COLC.get(s);if(c)return c;let r=0,g=0,b=0,a=1;if(s[0]==='#'){let q=s.slice(1);if(q.length<5)q=[...q].map(x=>x+x).join('');r=parseInt(q.slice(0,2),16);g=parseInt(q.slice(2,4),16);b=parseInt(q.slice(4,6),16);if(q.length>6)a=parseInt(q.slice(6,8),16)/255}else{const m=s.match(/[\d.]+/g).map(Number);r=m[0];g=m[1];b=m[2];a=m.length>3?m[3]:1}c={v:(b<<16|g<<8|r)>>>0,r,g,b,a};if(COLC.size>4000)COLC.clear();COLC.set(s,c);return c}
 class Soft{constructor(cv){this.cv=cv;this.cx=cv.getContext('2d',{alpha:false});this.w=this.h=0;this.st=[];this.reset()}
- reset(){this.globalAlpha=1;this.A=1;this.B=0;this.C=0;this.D=1;this.E=0;this.F=0;this.k0=0;this.k1=0;this.k2=1e9;this.k3=1e9;this.st.length=0;this.col=colOf('#000')}
+ reset(){this.globalAlpha=1;this.A=1;this.B=0;this.C=0;this.D=1;this.E=0;this.F=0;this.k0=0;this.k1=0;this.k2=1e9;this.k3=1e9;this.st.length=0;this.ls='#000';this.col=colOf('#000')}
  size(w,h){this.cv.width=w;this.cv.height=h;this.w=w;this.h=h;this.img=this.cx.createImageData(w,h);this.p=new Uint32Array(this.img.data.buffer);this.lw=(w+1)>>1;this.lh=(h+1)>>1;this.lm=new Uint8Array(this.lw*this.lh)}
- set fillStyle(s){this.col=colOf(s)}
+ set fillStyle(s){if(s!==this.ls){this.ls=s;this.col=colOf(s)}}
+ /* Partikel ohne Umweg direkt in die Pixel, Farbe wird je Partikel gemerkt */
+ punkte(L,ox,oy,k){const p=this.p,W=this.w,H=this.h;for(const q of L){const v=q.cv||(q.cv=(colOf(q.c).v|0xff000000)>>>0),s=q.s||2,x=Math.round(q.x+ox),y=Math.round(q.z*k+oy-q.y);if(x<0||y<0||x+s>W||y+s>H)continue;for(let j=0,o=y*W+x;j<s;j++,o+=W)for(let i=0;i<s;i++)p[o+i]=v}}
  save(){this.st.push([this.A,this.B,this.C,this.D,this.E,this.F,this.globalAlpha,this.k0,this.k1,this.k2,this.k3])}
  restore(){const s=this.st.pop();if(s)[this.A,this.B,this.C,this.D,this.E,this.F,this.globalAlpha,this.k0,this.k1,this.k2,this.k3]=s}
  transform(a,b,c,d,e,f){const{A,B,C,D,E,F}=this;this.A=A*a+C*b;this.B=B*a+D*b;this.C=A*c+C*d;this.D=B*c+D*d;this.E=A*e+C*f+E;this.F=B*e+D*f+F}
