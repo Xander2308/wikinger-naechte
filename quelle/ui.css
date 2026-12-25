@@ -154,3 +154,11 @@ img.pic{object-fit:contain}
 .lc.sm{text-align:center}.lc.sm .ca{height:92px!important;justify-content:center}.lc.sm .ca>.pic{width:64px!important;height:64px!important}.lc.sm>b{font-size:19px;margin:8px 0 3px!important}.lc.sm>em{font-size:15px;-webkit-line-clamp:3}.lc.sm s{position:static!important;margin:auto 0 0;order:9}.lc.sm .ca s{position:absolute!important;right:5px;bottom:3px;font-size:19px}#shHint{display:none!important}.shBot{justify-content:flex-end!important}
 .rg:has(#rD[hidden]){display:flex!important;justify-content:center}.rg:has(#rD[hidden]) #rL{display:flex;gap:28px;padding:4px 22px}
 #app:has(#weg:not([hidden])) #tatB{visibility:hidden}
+
+/* ---------- v1.3 ---------- */
+#bBau{right:calc(max(18px,var(--sr)) + 8px);bottom:calc(max(20px,var(--sb)) + 100px);width:66px;height:66px}#bBau em{width:38px;height:38px}#bBau.on{border-image-source:var(--fSel)}
+#dList.grid.zwei{grid-template-columns:1fr 1fr;width:min(430px,58%)}#app.tag #dList.kes{right:calc(var(--sr) + 98px)}
+.pot{width:452px;padding:2px 4px!important;display:flex;flex-direction:column;gap:7px;text-align:left}.pz{display:flex;gap:5px}.pz button{flex:1;min-width:0;background:#10171b;box-shadow:inset 0 0 0 1px #46555d;display:grid;grid-template-columns:34px 1fr;align-items:center;padding:3px 5px 4px;text-align:left}.pz .pic{grid-row:1/3;width:32px;height:32px}.pz b{font-size:18px;line-height:1}.pz i{font-size:12px;line-height:1;color:var(--mut)}.pz .poor{opacity:.4}
+.pk{display:flex;align-items:center;gap:6px}.pk>button:not(.btn){width:46px;height:46px;flex:none;background:#0b1013;box-shadow:inset 0 0 0 2px #6b7a82}.pk .pic{width:38px;height:38px}.pk u{text-decoration:none;color:var(--gold);font-size:20px}.pk span{flex:1;min-width:0}.pk span b{display:block;font-size:17px;line-height:1.05;color:var(--goldl)}.pk span i{display:block;font-size:13px;line-height:1.15;color:#c8cfcb}.pk .btn{min-height:42px;padding:0 14px 2px}.pk .btn[disabled]{opacity:.45}
+#chain.pop{animation:none}
+@container app (max-width:760px){.pot{width:396px}}
