@@ -1,13 +1,11 @@
 const place=(e,x,z)=>{const d=hyp(x,z),m=rad(Math.atan2(z,x))+20;if(d>m){x*=m/d;z*=m/d}e.x=x;e.z=z};
 /* ---------- Die Nacht: Gesicht je Nacht, Wellen aus einer Richtung, Bosse mit eigenen Angriffen ---------- */
-const SURGE=[13,28,43,57];
 const EMAX=130;
 function pickKind(){const T_=TH(),n=RUN.night,u=Math.random();let s=0;for(const k in T_.mix){s+=T_.mix[k];if(u<s)return k==='n'&&S.en.filter(e=>e.k==='n').length>3?'d':k}const v=Math.random();if(n>=2&&v<.07)return'r';if(n>=2&&v<.11)return'i';if(n>=3&&v<.16)return'b';if(n>=4&&v<.2)return'x';if(n>=5&&v<.25)return's';if(n>=5&&v<.29)return'w';if(n>=5&&v<.31)return't';if(n>=6&&v<.325&&S.en.filter(e=>e.k==='n').length<3)return'n';const m=BIO[bio].mix;if(n>=2&&m&&Math.random()<(m==='t'?.04:.08))return m;return'd'}
-function nightRate(over){const T_=TH(),om=RUN.omen;return(over?.45:.85+S.t/NIGHT*1.9)*([1.15,1.2,1.15,1.95,2.4,1.85,3.7,4.8,4.7][nm()]||3.6)*(T_.rate||1)*(om==='blut'?1.4:om==='riesen'?.6:1)*(RUN.ruf?1.33:1)*(1+.05*(RUN.wi||0))}
-function stepWaves(dt,over){if(over||!S.su||!S.su.length||S.t<S.su[0])return;S.su.shift();const A=Math.random()*6.283,T_=TH(),n=Math.round((8+nm()*2.7)*(T_.rate>1.4?1.35:1)*(RUN.ruf?1.33:1));for(let i=0;i<n&&S.en.length<EMAX+20;i++){const e=spawn(i%5===4?pickKind():Object.keys(T_.mix)[0]&&Math.random()<.35?Object.keys(T_.mix)[0]:'d'),a=A+(i%8-3.5)*.085,r=275+(i/8|0)*17;place(e,S.hero.x+Math.cos(a)*r,S.hero.z+Math.sin(a)*r*.85);e.spd*=1.12}}
+function nightRate(over){const T_=TH(),om=RUN.omen;return(over?.45:.85+S.t/NIGHT*1.9)*([1.15,1.25,1.25,2.2,2.7,2,3.9,5.6,5.6][nm()]||3.6)*(T_.rate||1)*(om==='blut'?1.4:om==='riesen'?.6:1)*(RUN.ruf?1.33:1)*(1+.05*(RUN.wi||0))*(S.fin?1.7:1)}
 /* Bodenzeichen mit Verzögerung: d warten, dann t aufladen */
 const tele=(x,z,r,t,dmg,d=0,c='#ff785a',k='')=>S.tele.push({x,z,r,t,m:t,dmg,d,c,k});
-const BOSS={jarl:{k:'boss',n:'Der Draugr-Jarl',s:'Herr der Hügelgräber',hp:160,spd:27,dmg:12,pic:'jarl'},hexe:{k:'hexe',n:'Die Völva',s:'Sie kennt deinen Tod',hp:400,spd:30,dmg:9,pic:'hexe'},koenig:{k:'king',n:'Der Winterkönig',s:'Herr über Eis und Tote',hp:1200,spd:24,dmg:14,pic:'koenig'}};
+const BOSS={jarl:{k:'boss',n:'Der Draugr-Jarl',s:'Herr der Hügelgräber',hp:160,spd:27,dmg:12,pic:'jarl'},hexe:{k:'hexe',n:'Die Völva',s:'Sie kennt deinen Tod',hp:400,spd:30,dmg:9,pic:'hexe'},koenig:{k:'king',n:'Der Winterkönig',s:'Herr über Eis und Tote',hp:1500,spd:24,dmg:14,pic:'koenig'}};
 const bossT=()=>BOSS[(RUN.plan||[])[RUN.night-1]]||BOSS.jarl;
 function spawnBoss(){const B=bossT(),e=spawn('boss');e.bk=B.k;e.hp=e.max=B.hp*Math.pow(HPG,nm())*(1+.2*(RUN.wi||0));e.spd=B.spd;e.dmg=B.dmg*(1.1+nm()*.2);e.shotT=2;e.ph2=0;e.x=(e.x+S.hero.x)/2;e.z=(e.z+S.hero.z)/2;S.boss=e;S.bT0=S.t;for(const o of S.en){const dx=o.x-e.x,dz=o.z-e.z,d=hyp(dx,dz)||1;if(o!==e&&d<50){o.x+=dx/d*40;o.z+=dz/d*40}}cine('boss',2.5)}
 function summon(k,n,x,z,r){for(let i=0;i<n;i++){const e=spawn(k),a=i/n*6.283+Math.random();e.x=x+Math.cos(a)*r;e.z=z+Math.sin(a)*r*.8;e.rise=.7}}

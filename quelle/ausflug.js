@@ -19,7 +19,7 @@ function heim(ok){const B=S.bag,h=q=>ok?q:Math.floor(q/2);RUN.res.holz+=h(B.holz
 const basketOf=f=>Object.values(f).reduce((a,b)=>a+b,0);
 const freiX=(R,min,P,gap)=>{for(let i=0;i<80;i++){const a=Math.random()*6.283,q=min+Math.sqrt(Math.random())*(R-min),x=Math.cos(a)*q,z=Math.sin(a)*q;if(hyp(x,z)<rad(a)-20&&P.every(p=>hyp(p.x-x,p.z-z)>gap))return{x,z}}return{x:min,z:0}};
 const AUSI={
- holz(){S.exp.hits=5;const P=[];for(let c=0;c<9;c++){const o=freiX(190,60,[],0);let x=o.x,z=o.z,a=Math.random()*6.283;const n=4+(Math.random()*4|0);for(let i=0;i<n;i++){if(hyp(x,z)<rad(Math.atan2(z,x))-22&&hyp(x,z)>42&&P.every(p=>hyp(p.x-x,p.z-z)>42))P.push({x,z});a+=(Math.random()-.5)*1.5;const d=46+Math.random()*26;x+=Math.cos(a)*d;z+=Math.sin(a)*d}}S.tr=P.map(p=>({...p,spr:SPR.tree[2+(Math.random()*2|0)],flip:Math.random()<.5}))},
+ holz(){S.exp.hits=5;const P=[];for(let c=0;c<9;c++){const o=freiX(190,78,[],0);let x=o.x,z=o.z,a=Math.random()*6.283;const n=4+(Math.random()*4|0);for(let i=0;i<n;i++){if(hyp(x,z)<rad(Math.atan2(z,x))-22&&hyp(x,z)>68&&P.every(p=>hyp(p.x-x,p.z-z)>42))P.push({x,z});a+=(Math.random()-.5)*1.5;const d=46+Math.random()*26;x+=Math.cos(a)*d;z+=Math.sin(a)*d}}S.tr=P.map(p=>({...p,spr:SPR.tree[2+(Math.random()*2|0)],flip:Math.random()<.5}))},
  moor(){S.sicht=.62;const P=[],W_=RUN.night>5?['kohl','glutw','mondk','lauch','glutw','mondk','kohl']:RUN.night>3?['lauch','kohl','glutw','kohl','mondk','lauch','ruebe']:['lauch','kohl','lauch','ruebe','glutw','lauch','ruebe'];for(const k of W_){const o=freiX(265,85,P,75);P.push(o);S.wild.push({k,...o})}},
  grab(){const P=[];for(let i=0;i<5;i++){const a=i/5*6.283-1.2;P.push({x:Math.cos(a)*150,z:Math.sin(a)*150})}S.exp.g=P},
  strand(){S.exp.w=8;S.exp.wt=2.2;S.exp.wr=70;flut(6)},
