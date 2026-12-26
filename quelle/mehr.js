@@ -1,4 +1,4 @@
-/* ---------- Mehr Inhalt, alte Regeln: neue Gegner, Bosse, Waffen, Runen, Schätze, Formationen, Omen, Schreine, Gegenden ---------- */
+/* ---------- Mehr Inhalt, alte Regeln: neue Gegner, Bosse, Waffen, Runen, Schätze, Formationen, Gegenden ---------- */
 /* Gegner: m Moorleiche, f Frosthexer, h Hornbläser, c Sargträger. Bosse: faehr Fährmann, surt Glutfürst */
 {const N={f:CH.frosth,m:CH.moor,h:CH.hornb,c:CH.traeger,faehr:CH.faehr,surt:CH.surt};for(const k in N){FRK[k]=await sheet8(N[k]);if(k==='m')FRK[k]=tint8(FRK[k],'#8fd05a',.3);FRWK[k]=tint8(FRK[k],'#ffe9d0',.62);if(k.length<2)FRIK[k]=tint8(FRK[k],'#7fc8ff',.55)}
  const cp=(F,h)=>{const s=F.fr[0][0],c=document.createElement('canvas');c.width=c.height=h;c.getContext('2d').drawImage(toCv(s.c),Math.round(s.w/2-h/2),0,h,h,0,0,h,h);return c.toDataURL()};ART_.sumpf=cp(FRK.m,38);ART_.frosth=cp(FRK.f,40);ART_.hornb=cp(FRK.h,44);ART_.sarg=cp(FRK.c,46);ART_.faehr=cp(FRK.faehr,62);ART_.surt=cp(FRK.surt,72)}
@@ -42,27 +42,13 @@ sarg:{n:'Der Leichenzug',t:'Aus jedem gefallenen Sarg steigen neue Tote',mix:{c:
 hornn:{n:'Kriegsruf',t:'Hornbläser hetzen Rudel auf dich. Jag sie zuerst',mix:{h:.06,r:.16},rate:.9,p:'hornb'},
 faehr:{n:'Der Fährmann',t:'Flutbahnen und Seelenkreise. Lauf durch die Lücken',mix:{i:.12,m:.08},rate:.8,p:'faehr'},
 surt:{n:'Der Glutfürst',t:'Wo er rennt, brennt der Boden. Lock ihn weg von deiner Burg',mix:{x:.08},rate:.65,p:'surt'}});
-Object.assign(OMEN,{gold:['Goldnacht','Drei Goldene Draugr, dafür schlagen alle härter zu'],haupt:['Nacht der Hauptleute','Vier Hauptleute, zwei davon mit Truhe'],asche:['Aschenacht','Viele Glutleichen und mehr Seelenfunken']});
 /* Formationen */
-Object.assign(FORM,{keil:2,graeber:3,schuetzen:4,glutzug:5,leichenzug:5,leibwache:6});
+Object.assign(FORM,{keil:2,graeber:3});
 Object.assign(EVS,{
  /* Keil: eine Pfeilspitze rennt durch dich hindurch */
  keil(n){const h=S.hero,a=Math.random()*6.283,dx=Math.cos(a),dz=Math.sin(a),cx=h.x+h.vx*.4,cz=h.z+h.vz*.4;for(let k=-10;k<=10;k++)tele(cx+dx*k*22,cz+dz*k*22,28,1,0,Math.abs(k)*.008,'#ff9a5a','line');sfx('horn');later(.75,()=>{let i=0;for(let r=0;i<n;r++)for(let q=-r;q<=r&&i<n;q+=2,i++){const e=spawn(r===0?(RUN.night>4?'w':'r'):'d'),b=-240-r*17;e.x=cx+dx*b-dz*q*11;e.z=cz+dz*b+dx*q*11;e.mv={x:dx,z:dz,v:118,l:4};e.hat=1}})},
  /* Überall ringsum brechen Gräber auf */
- graeber(n){const h=S.hero;S.shake=Math.max(S.shake,.2);sfx('slam');for(let i=0;i<n*1.2;i++){const a=Math.random()*6.283,r=60+Math.random()*130;later(i*.07,()=>{const e=spawn(i%6===5?pickKind():'d');place(e,h.x+Math.cos(a)*r,h.z+Math.sin(a)*r);e.rise=1;if(!bot)puff(e.x,e.z,'staub',2,16)})}},
- /* Schützenreihe hinter Schilden */
- schuetzen(n){const h=S.hero,a=Math.random()*6.283,dx=Math.cos(a),dz=Math.sin(a),m=Math.max(5,Math.round(n*.4));for(let i=0;i<m*2;i++){const e=spawn(i<m?'s':'b'),q=(i%m-(m-1)/2)*20,r=i<m?168:196;place(e,h.x-dx*r-dz*q,h.z-dz*r+dx*q)}sfx('horn')},
- glutzug(n){const a=Math.random()*6.283;for(let i=0;i<Math.min(14,n*.6);i++){const e=spawn('x'),b=a+(i%2?.16:-.16);place(e,S.hero.x+Math.cos(b)*(220+i*13),S.hero.z+Math.sin(b)*(200+i*12));e.spd*=1.25}},
- /* Sargträger in der Mitte, Tote drumherum */
- leichenzug(n){const h=S.hero,a=Math.random()*6.283,x=h.x+Math.cos(a)*245,z=h.z+Math.sin(a)*220,m=2+(RUN.night>7?1:0);for(let i=0;i<m;i++)place(spawn('c'),x+(i-1)*26,z);for(let i=0;i<n*.8;i++){const b=i/(n*.8)*6.283;place(spawn('d'),x+Math.cos(b)*62,z+Math.sin(b)*52)}},
- /* Hornbläser hinter einem Ring aus Schilden */
- leibwache(n){const h=S.hero,a=Math.random()*6.283,x=h.x+Math.cos(a)*200,z=h.z+Math.sin(a)*180;place(spawn(RUN.night>7?'n':'h'),x,z);place(spawn('h'),x+16,z+10);for(let i=0;i<n*.6;i++){const b=i/(n*.6)*6.283;place(spawn('s'),x+Math.cos(b)*44,z+Math.sin(b)*38)}}});
-/* Hauptleute: drei weitere Eigenheiten */
-Object.assign(AFX,{seele:{n:'Beseelt',c:'#8fe07a'},wurzel:{n:'Verwurzelt',c:'#c8d05a'},ruf:{n:'Rufend',c:'#c8a0ff'}});
-function afNeu(e,D){const h=S.hero;if(e.af==='seele'){e.afT=2.8;const o=Math.random();for(let i=0;i<8;i++){const a=(i+o)/8*6.283;S.arrows.push({x:e.x,z:e.z,vx:Math.cos(a)*55,vz:Math.sin(a)*55,l:3,dmg:D*.6,k:'seele'})}}else if(e.af==='wurzel'){e.afT=2.6;for(let k=0;k<3;k++)tele(h.x+h.vx*(.2+k*.35),h.z+h.vz*(.2+k*.35),22,.8,D*.85,k*.22,'#8fe07a','root')}else{e.afT=5;if(S.en.length<EMAX)summon('d',3+(RUN.night>6?1:0),e.x,e.z,30);sfx('horn')}}
-/* Schreine und Fundstücke */
-Object.assign(OBJ,{schutz:{p:'schild',c:'#8fd2f4',n:'Schutz',t:'Die nächsten vier Treffer prallen ab'},eile:{p:'lauf',c:'#d8f07a',n:'Rückenwind',t:'+20 % Lauftempo bis zum Morgen'},auge:{p:'Krit',c:'#ff6a9a',n:'Adlerauge',t:'+15 % kritische Treffer bis zum Morgen'}});
-Object.assign(GAB,{zorn:{p:'rage',c:'#ff5a4a'}});
+ graeber(n){const h=S.hero;S.shake=Math.max(S.shake,.2);sfx('slam');for(let i=0;i<n*1.2;i++){const a=Math.random()*6.283,r=60+Math.random()*130;later(i*.07,()=>{const e=spawn(i%6===5?pickKind():'d');place(e,h.x+Math.cos(a)*r,h.z+Math.sin(a)*r);e.rise=1;if(!bot)puff(e.x,e.z,'staub',2,16)})}}});
 /* Waffen: Rabe und Schildstoß kommen dazu, vier sind ganz neu */
 Object.assign(WEP,{messer:{n:'Wurfmesser',t:'Drei Messer in deine Laufrichtung',d:1.5,cd:.8,evo:['lauf','Messersturm','Messer in alle Richtungen']},
 zapfen:{n:'Eiszapfen',t:'Durchbohrt Gegner und friert sie ein',d:3.1,cd:1.7,evo:['schwung','Eisregen','Fünf Zapfen im Fächer']},
@@ -87,7 +73,7 @@ mut:{n:'Übermut',t:'Je mehr Gegner dich umringen, desto mehr Schaden'},
 faden:{n:'Lebensfaden',t:'Ab Kette ×4 heilt dich jeder weitere Schritt',need:['kette']},
 eifer:{n:'Kampfeifer',t:'Ausweichen lädt alle Waffen sofort nach'}});
 Object.assign(WORD,{grabfrost:'FROST',himmel:'BLITZ',rache:'RACHE'});
-Object.assign(TAT,{faehr:['Nicht heute','Besiege den Fährmann','faehr',2],surt:['Ausgebrannt','Besiege den Glutfürsten','surt',4],orte:['Weit gewandert','Weihe drei Schreine in einer Nacht','eile_',2]});
+Object.assign(TAT,{faehr:['Nicht heute','Besiege den Fährmann','faehr',2],surt:['Ausgebrannt','Besiege den Glutfürsten','surt',4]});
 /* Zeichen */
 Object.assign(IC,{messer:()=>[['p','steell',[15,1,19,6,18,19,12,19,11,6]],['l','woodd',10,20,20,20,3],['l','wood',15,21,15,29,4],['p','steel',[3,9,7,5,11,14,9,18]],['p','steel',[27,9,23,5,19,14,21,18]]],
 zapfen:()=>[['p','ice',[26,2,30,6,22,20,9,29,3,30,3,24,12,10]],['p','icel',[26,2,28,4,18,17,6,27,5,25,13,12]],['l','icel',6,6,12,3,2],['l','icel',27,20,29,27,2]],
@@ -102,8 +88,7 @@ faden:()=>[['p','red',[16,28,4,15,4,8,9,4,14,5,16,9,18,5,23,4,28,8,28,15]],['l',
 eifer:()=>[...BOOT(3,11),['a','volt',21,10,9,2.6,-2.6,2.2],['p','volt',[12,2,20,4,14,9]]],
 Wucht:()=>[...STONE,['l','cream',10,21,16,9,3],['l','cream',22,21,16,9,3],['l','cream',10,26,22,26,2.6]],
 Durchschlag:()=>[...STONE,['l','icel',16,7,16,26,2.6],['l','icel',11,13,16,7,2.6],['l','icel',21,13,16,7,2.6]],
-Blut:()=>[...STONE,['c','red',16,20,5.4],['p','red',[16,7,21,18,11,18]]],
-gold:()=>[['c','gold',12,20,9],['c','firel',12,20,5.5],['c','gold',22,12,8],['c','firel',22,12,4.6]],haupt:()=>[...SKL(16,18,1.05),['p','gold',[5,9,10,12,16,3,22,12,27,9,25,15,7,15]]],asche:()=>[...FLM(10,21,.8),...FLM(23,22,.7),...FLM(16,14,.8)],eile_:()=>IC.lauf()});
+Blut:()=>[...STONE,['c','red',16,20,5.4],['p','red',[16,7,21,18,11,18]]],});
 /* Gegenden */
 Object.assign(BIO,{fjell:{n:'Hochfjell',moss:[[112,126,134],[126,140,146],[142,154,158],[164,174,176]],dirt:[[86,92,100],[98,104,112],[112,118,124],[128,134,138]],dark:[[62,76,90],[72,88,102],[84,100,112],[98,114,124]],tree:.4,mass:.3,rocks:40,veil:[14,24,54],mix:'f',flowers:['#f3ede1','#c4d8f0','#a878e8'],tr:[['kiefer_b',.6],['kiefer_a',.4]],deco:[['fels',.4,20],['fels_s',.45,12],['stamm',.15,11]],dn:1.3},
 asche:{n:'Aschefeld',moss:[[72,62,62],[84,72,70],[98,84,80],[118,102,94]],dirt:[[58,40,36],[74,48,40],[96,60,44],[124,78,50]],dark:[[34,28,32],[42,34,38],[52,42,44],[62,50,50]],tree:.6,mass:.16,rocks:30,veil:[36,14,26],mix:'x',flowers:['#ffb45a','#e0562c','#ffd668'],tr:[['totbaum_a',.55],['totbaum_b',.45]],deco:[['fels_s',.45,12],['fels',.25,20],['stamm',.3,11]],dn:1.4}});

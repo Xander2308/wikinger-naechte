@@ -89,7 +89,7 @@ function bauMenu(){const c=bCost();if(RUN.res.holz<c)return;const O=(S.bo||(S.bo
 function bauGift(t){const O=bauPick(3).map(id=>({...bauCard(id),f:()=>bauAdd(id)}));if(!O.length){RUN.silver+=40;return}pick3(t,'Ein Anbau geschenkt',O)}
 function chooseWeg(){const O=Object.keys(WEG).filter(k=>WEG[k].c===RUN.char).sort(()=>Math.random()-.5).slice(0,2).map(k=>({n:WEG[k].n,t:WEG[k].t,p:'w_'+k,col:WEG[k].col,f:()=>{RUN.weg=k;bauProps();S.shake=.4;sfx('bau');saveRun('day');if(!bot)big(WEG[k].n,'Deine Burg hat ihren Namen','gut')}}));pick3('Kröne deine Burg','Das prägt den Rest der Saga',O)}
 /* ---------- Boden: ein Hof rund um die Burg, Wege hinaus ---------- */
-const WAYS=[[230,-150],[-240,-120],[-210,150],[40,240]];
+const WAYS=[HAN,[36,94]];
 function burgGround(wx,wz,v,B){if(EX)return null;const c=chr(),d=yardD(wx,wz),w=d+v*7,mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t|0,a[1]+(b[1]-a[1])*t|0,a[2]+(b[2]-a[2])*t|0],BASE={holz:[138,104,68],jagd:[116,110,70],skalde:[112,120,130]}[c],lite=mix(BASE,[236,220,180],.22),mid=mix(BASE,B.dirt[2],.25),dk=mix(BASE,[30,30,34],.36);if(d>88||w>90)return null;
  if(d>74)return w>82?(v<.5?mid:dk):v<.5?mid:lite;if(d>71)return dk;const gx=((wx+(Math.floor((wz+600)/12)%2)*9+600)%18),gz=(wz+600)%12;if(c==='holz')return Math.floor((wx+600)/7)%2?(gz<1&&v>.5?dk:mid):mix(mid,dk,.16);if(c==='jagd')return v<.42?mid:v<.6?lite:mix(mid,B.moss[2],.35);return gx<1.2||gz<1.5?dk:mix(mid,lite,v*.7)}
 /* ---------- Zeichnen ---------- */
