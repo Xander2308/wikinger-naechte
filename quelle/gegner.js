@@ -1,7 +1,7 @@
 /* ---------- Neue Gegner: jeder bestraft eine andere schlechte Gewohnheit ----------
    Irrlicht: schwebt durch alles hindurch. Glutleiche: platzt. Berserker: rast in einer Linie. Totenrufer: hält Abstand und holt Tote zurück. */
 const GEG={i:[3.2,48,5],x:[13,25,9],w:[17,27,13],n:[16,21,7]};
-function gegAI(e,dt,dx,dz,d){const h=S.hero,D=(11+nm()*2.4)*(1+Math.max(0,nm()-3)*.12);
+function gegAI(e,dt,dx,dz,d){const h=S.hero,D=(11+nm()*2.4)*(1+Math.max(0,nm()-3)*.12);if(NEU[e.k])return NEU[e.k](e,dt,dx,dz,d,D);
  if(e.k==='i'){const w=Math.sin(e.ph*3+e.sd)*46;e.x+=-dz/d*w*dt;e.z+=dx/d*w*dt;return 1}
  if(e.k==='x'){if(e.fuse>0){e.fuse-=dt;if(e.fuse<=0){e.fuse=0;e.hp=0;hurt(e,1)}return 0}if(d<26){e.fuse=.75;sfx('feuer')}return 1}
  e.shotT-=dt;
